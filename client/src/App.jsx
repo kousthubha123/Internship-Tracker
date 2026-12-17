@@ -5,6 +5,7 @@ import ApplicationForm from './ApplicationForm.jsx';
 export default function App() {
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState('All');
+  const [companySearch, setCompanySearch] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
@@ -65,13 +66,27 @@ export default function App() {
     setItems((list) => list.filter((i) => i._id !== id));
   });
 
-  const shown = items.filter((i) => filter === 'All' || i.status === filter);
+  const normalizedSearch = companySearch.trim().toLowerCase();
+  const shown = items.filter((i) =>
+    (filter === 'All' || i.status === filter)
+    && (!normalizedSearch || i.company?.toLowerCase().includes(normalizedSearch))
+  );
 
   return (
     <main>
       <h1>Internship Tracker</h1>
       {error && <p className="error" role="alert">{error}</p>}
       <ApplicationForm onAdd={add} />
+      <label>
+        Search by company
+        <input
+          type="search"
+          aria-label="Search by company"
+          placeholder="Search company"
+          value={companySearch}
+          onChange={(event) => setCompanySearch(event.target.value)}
+        />
+      </label>
       <nav>
         {['All', ...STATUSES].map((s) => (
           <button key={s} aria-pressed={filter === s} onClick={() => setFilter(s)}>
